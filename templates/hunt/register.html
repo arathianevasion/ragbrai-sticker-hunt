@@ -1,0 +1,16 @@
+{% extends 'hunt/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Join the Hunt{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 500px; margin-top: 3rem;">
+    <div class="card p-4">
+        <h2 class="fw-bold text-center mb-4">🚴 Join the Sticker Hunt</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <button type="submit" class="btn btn-ragbrai w-100 mt-3">Create Account</button>
+        </form>
+        <p class="text-center mt-3 text-muted">Already have an account? <a href="{% url 'login' %}">Login</a></p>
+    </div>
+</div>
+{% endblock %}

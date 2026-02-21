@@ -1,0 +1,54 @@
+{% extends 'hunt/base.html' %}
+{% block title %}Sticker Gallery{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="fw-bold mb-3"><i class="fas fa-images me-2"></i>Sticker Gallery</h2>
+
+    <!-- Filters -->
+    <form method="get" class="row g-2 mb-4 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Filter by Town</label>
+            <select name="location" class="form-select" onchange="this.form.submit()">
+                <option value="">All Towns</option>
+                {% for val, label in location_choices %}
+                <option value="{{ val }}" {% if current_location == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Sort by</label>
+            <select name="sort" class="form-select" onchange="this.form.submit()">
+                <option value="recent" {% if current_sort == 'recent' %}selected{% endif %}>Most Recent</option>
+                <option value="votes" {% if current_sort == 'votes' %}selected{% endif %}>Most Votes</option>
+            </select>
+        </div>
+    </form>
+
+    <div class="row g-3">
+        {% for sticker in stickers %}
+        <div class="col-6 col-md-3">
+            <div class="card sticker-card h-100">
+                <a href="{% url 'sticker_detail' sticker.pk %}">
+                    <img src="{{ sticker.image.url }}" class="card-img-top" alt="{{ sticker.title }}">
+                </a>
+                <div class="card-body p-2">
+                    <p class="card-title small fw-bold mb-1">{{ sticker.title }}</p>
+                    <small class="text-muted d-block">{{ sticker.get_location_display }}</small>
+                    <small class="text-muted">by {{ sticker.uploader.get_full_name|default:sticker.uploader.username }}</small>
+                    <div class="mt-1">
+                        <span class="badge bg-danger"><i class="fas fa-heart me-1"></i>{{ sticker.vote_count }}</span>
+                        {% if sticker.posted_to_facebook %}<span class="badge bg-primary ms-1"><i class="fab fa-facebook"></i></span>{% endif %}
+                        {% if sticker.posted_to_instagram %}<span class="badge bg-warning text-dark ms-1"><i class="fab fa-instagram"></i></span>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+            <div style="font-size:4rem;">🔍</div>
+            <h4>No stickers found for these filters.</h4>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

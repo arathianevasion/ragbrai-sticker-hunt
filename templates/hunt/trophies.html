@@ -1,0 +1,39 @@
+{% extends 'hunt/base.html' %}
+{% block title %}Trophies{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4"><i class="fas fa-medal text-warning me-2"></i>Trophies & Achievements</h2>
+    <div class="row g-4">
+        {% for item in trophy_data %}
+        <div class="col-md-6">
+            <div class="card h-100 p-3">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="trophy-badge me-3">{{ item.trophy.emoji }}</span>
+                    <div>
+                        <h5 class="fw-bold mb-0">{{ item.trophy.name }}</h5>
+                        <small class="text-muted">{{ item.trophy.description }}</small>
+                    </div>
+                </div>
+                {% if item.winners %}
+                <div class="mt-2">
+                    <small class="text-muted fw-semibold">Earned by:</small>
+                    <div class="d-flex flex-wrap gap-1 mt-1">
+                        {% for winner in item.winners %}
+                        <span class="badge bg-success">{{ winner.user.get_full_name|default:winner.user.username }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <small class="text-muted fst-italic">Not yet awarded — can you earn it?</small>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center text-muted py-5">
+            <div style="font-size:4rem;">🏅</div>
+            <p>Trophies will appear once someone uploads a sticker!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

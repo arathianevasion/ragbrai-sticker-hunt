@@ -1,0 +1,68 @@
+{% extends 'hunt/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4"><i class="fas fa-id-card me-2"></i>My Profile</h2>
+    <div class="row g-4">
+        <!-- Edit Profile -->
+        <div class="col-md-5">
+            <div class="card p-4">
+                <h5 class="fw-bold mb-3">Edit Profile</h5>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <button type="submit" class="btn btn-ragbrai w-100 mt-2">Save Changes</button>
+                </form>
+            </div>
+
+            <!-- My Trophies -->
+            <div class="card p-4 mt-4">
+                <h5 class="fw-bold mb-3">🏆 My Trophies</h5>
+                {% if user_trophies %}
+                <div class="row g-2">
+                    {% for ut in user_trophies %}
+                    <div class="col-6">
+                        <div class="card bg-light p-2 text-center">
+                            <div style="font-size:2rem;">{{ ut.trophy.emoji }}</div>
+                            <small class="fw-bold">{{ ut.trophy.name }}</small>
+                            <small class="text-muted d-block" style="font-size:0.7rem;">{{ ut.awarded_at|date:"M d" }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No trophies yet — keep uploading and voting!</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- My Stickers -->
+        <div class="col-md-7">
+            <div class="card p-4">
+                <h5 class="fw-bold mb-3">📸 My Sticker Finds ({{ user_stickers.count }})</h5>
+                <div class="row g-2">
+                    {% for sticker in user_stickers %}
+                    <div class="col-4">
+                        <div class="card sticker-card h-100">
+                            <a href="{% url 'sticker_detail' sticker.pk %}">
+                                <img src="{{ sticker.image.url }}" class="card-img-top" alt="{{ sticker.title }}" style="height:110px;">
+                            </a>
+                            <div class="card-body p-1">
+                                <small class="fw-bold d-block">{{ sticker.title }}</small>
+                                <small class="text-muted">❤️ {{ sticker.vote_count }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 text-muted text-center py-3">
+                        <p>No stickers uploaded yet.</p>
+                        <a href="{% url 'upload_sticker' %}" class="btn btn-ragbrai btn-sm">Upload Your First!</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

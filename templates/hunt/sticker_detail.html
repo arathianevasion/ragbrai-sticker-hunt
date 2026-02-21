@@ -1,0 +1,76 @@
+{% extends 'hunt/base.html' %}
+{% block title %}{{ sticker.title }} - RAGBRAI Sticker Hunt{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 800px;">
+    <div class="card">
+        <img src="{{ sticker.image.url }}" class="card-img-top" style="max-height: 500px; object-fit: contain; background: #f0f0f0;" alt="{{ sticker.title }}">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <h2 class="fw-bold mb-1">{{ sticker.title }}</h2>
+                    <p class="text-muted mb-1">
+                        <i class="fas fa-map-marker-alt me-1"></i>{{ sticker.get_location_display }}
+                        {% if sticker.location_detail %} — {{ sticker.location_detail }}{% endif %}
+                    </p>
+                    <p class="text-muted small">
+                        <i class="fas fa-user me-1"></i>Found by {{ sticker.uploader.get_full_name|default:sticker.uploader.username }}
+                        &nbsp;|&nbsp;
+                        <i class="fas fa-clock me-1"></i>{{ sticker.uploaded_at|date:"M d, Y" }}
+                    </p>
+                </div>
+                <div class="text-center">
+                    {% if user.is_authenticated and sticker.uploader != user %}
+                    <button id="vote-btn" class="btn btn-outline-danger btn-lg vote-btn {% if user_voted %}voted{% endif %}" data-sticker-id="{{ sticker.pk }}">
+                        <i class="fas fa-heart me-1"></i>
+                        <span id="vote-count">{{ vote_count }}</span>
+                    </button>
+                    <div class="small text-muted mt-1">{% if user_voted %}You voted!{% else %}Vote for this{% endif %}</div>
+                    {% else %}
+                    <div class="text-center">
+                        <span class="badge bg-danger fs-5 p-2"><i class="fas fa-heart me-1"></i>{{ vote_count }}</span>
+                        <div class="small text-muted mt-1">votes</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if sticker.description %}
+            <p class="mt-3">{{ sticker.description }}</p>
+            {% endif %}
+
+            <!-- Social Media Status -->
+            <div class="mt-3">
+                {% if sticker.posted_to_facebook %}
+                <span class="badge bg-primary"><i class="fab fa-facebook me-1"></i>Posted to Facebook</span>
+                {% endif %}
+                {% if sticker.posted_to_instagram %}
+                <span class="badge bg-warning text-dark ms-1"><i class="fab fa-instagram me-1"></i>Posted to Instagram</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="mt-3">
+        <a href="{% url 'gallery' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back to Gallery</a>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const btn = document.getElementById('vote-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function() {
+        const stickerId = this.dataset.stickerId;
+        fetch(`/sticker/${stickerId}/vote/`, {
+            method: 'POST',
+            headers: {'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json'},
+        })
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('vote-count').textContent = data.vote_count;
+            btn.classList.toggle('voted', data.voted);
+        });
+    });
+});
+</script>
+{% endblock %}
