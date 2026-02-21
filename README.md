@@ -74,3 +74,4 @@ gunicorn config.wsgi:application
 
 Visit `/admin/` to manage stickers, users, votes, and trophies directly.
 # ragbrai-sticker-hunt
+# ragbrai-sticker-hunt
